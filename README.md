@@ -1,19 +1,26 @@
-# Rhythm for Windows
+# Rhythm for Windows + Visualizer
 
-A Windows desktop port of [Rhythm](https://github.com/cromaguy/Rhythm), the open-source Android music player.
+[Rhythm for Windows](https://github.com/Bbomby/Rhythm-Windows) with its optional visualizer add-on. This repository is
+Rhythm for Windows plus one add-on commit on top, kept in step by merging the core repository in.
 
-- **Library:** local folders and Navidrome/Subsonic servers (playlists, albums, search, starred, lyrics).
-- **Playback:** gapless, crossfade, and WASAPI shared or exclusive output (bit-perfect where the device allows).
-  Speed and pitch, skip silence, and Windows media controls.
-- **Auto DJ:** builds a mix from a playlist or your library. You choose the energy shape, the blend lengths and
-  which blend effects to use or rule out. True double drops.
-- **Mixes:** saved Auto DJ mixes play back sample-accurately, with the song playing now shown inside the mix.
-  Mixes are compatible with the phone app's saved-mix format.
-- **Sound:** the phone's 10-band equalizer (double-precision parametric engine, same presets) and its ViPER effects.
-- **Look:** the phone's audio-reactive chromatic aberration across the whole window.
+The add-on adds:
 
-The MilkDrop-style visualizer is a separate, optional add-on:
-[Rhythm-Windows-Visualizer](https://github.com/Bbomby/Rhythm-Windows-Visualizer).
+- **A MilkDrop-compatible visualizer engine** in Rust (`native/rhythm-viz`). It runs `.milk` presets and Rhythm's own
+  classic styles and scenes, and is fed directly by the player, so it also works in exclusive mode.
+- **Scenes and layers:** several presets, classic styles, video clips and pictures layered with blend modes. They
+  enter on drops, builds and breaks from the song's analysis. Auto scenes are made from a song's tempo, energy, genre
+  and cover colours.
+- **Image layer:** pictures from folders you choose. One per song is matched to the cover's colours, and a new one
+  comes in on each drop.
+- **Reactive rotation:** only presets that respond to the music are used. Datamosh hits on hard bass, and echo and
+  reverb trails follow the mix's blend effects.
+- **Flash safety:** a final-pass limiter keeps the picture under three flashes a second (WCAG 2.3.1), and strobes are
+  held to the beat. It's on by default.
+- **`rhythm-viz-win`:** a full-screen or windowed visualizer that follows Rhythm through `%APPDATA%\Rhythm\visualizer\live.txt`.
+  Handy for capturing in OBS.
+
+Without the add-on's sources (`desktopApp/src/viz`, `native/rhythm-viz`), the same build makes the core app.
+`-PnoViz` forces that.
 
 ## Building
 
@@ -34,6 +41,8 @@ powershell -File desktopApp\install-windows.ps1
 The Android sources Rhythm for Windows shares with the phone app are under `app/src/main/java`. Only the files listed in
 `desktopApp/shared-sources.txt` are included, and they compile unchanged against small JVM stand-ins in
 `desktopApp/src/main/kotlin/android*`.
+
+`native/rhythm-viz` builds on its own too: `cargo build --release --features desktop --bin rhythm-viz-win`.
 
 ## Credits and licence
 

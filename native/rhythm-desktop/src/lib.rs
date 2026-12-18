@@ -13,6 +13,8 @@ mod dpapi;
 mod jni_api;
 mod output;
 mod smtc;
+#[cfg(feature = "viz")] // viz-addon
+mod viz; // viz-addon
 
 pub use decoder::Decoder;
 pub use output::Output;

@@ -1,0 +1,4 @@
+# Files from app/src/main/java compiled into the visualizer add-on (with the core list).
+chromahub/rhythm/app/visualizer/VisualizerScenes.kt
+chromahub/rhythm/app/visualizer/SceneSeeder.kt
+chromahub/rhythm/app/visualizer/VisualizerSettings.kt

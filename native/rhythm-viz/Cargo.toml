@@ -1,0 +1,60 @@
+[package]
+name = "rhythm-viz"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "Low-overhead MilkDrop-compatible music visualizer engine for Rhythm (Android, GLES 3)"
+
+[lib]
+name = "rhythm_viz"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "milkcheck"
+path = "src/bin/milkcheck.rs"
+
+# desktop tool: decode a song and print its structure map (for tuning the analyser)
+[[bin]]
+name = "songmap"
+path = "src/bin/songmap.rs"
+required-features = ["tools"]
+
+# Windows desktop: full-screen visualizer fed by WASAPI loopback (rhythm-viz-win)
+[[bin]]
+name = "rhythm-viz-win"
+path = "src/bin/vizwin.rs"
+required-features = ["desktop"]
+
+[features]
+tools = ["dep:symphonia"]
+desktop = ["dep:winit", "dep:glutin", "dep:glutin-winit", "dep:raw-window-handle", "dep:cpal", "dep:windows"]
+
+[dependencies]
+realfft = "3.4"
+rhythm-analysis = { path = "../rhythm-analysis" }
+glow = "0.16"
+symphonia = { version = "0.5", optional = true, default-features = false, features = ["mp3", "flac", "wav", "pcm", "aac", "isomp4", "ogg", "vorbis"] }
+
+# desktop feature only (versions checked on crates.io 2026-12-17; glutin-winit 0.5 needs winit 0.30)
+winit = { version = "0.30.13", optional = true }
+glutin = { version = "0.32.3", optional = true }
+glutin-winit = { version = "0.5.0", optional = true }
+raw-window-handle = { version = "0.6.2", optional = true }
+cpal = { version = "0.18.2", optional = true }
+
+# desktop video layers: Media Foundation (same version as native/rhythm-desktop uses)
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", optional = true, features = ["Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.21", default-features = false }
+log = "0.4"
+android_logger = { version = "0.15", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# keep unwinding so JNI entry points can catch_unwind instead of killing the app
+strip = true
+debug = false

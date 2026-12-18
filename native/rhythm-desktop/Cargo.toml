@@ -16,9 +16,13 @@ symphonia = { version = "0.5.5", default-features = false, features = ["flac", "
 wasapi = "0.28.0"
 # Rhythm's song analyser (beat grid, sections), used by Auto DJ
 rhythm-analysis = { path = "../rhythm-analysis" }
+# Rhythm's visualizer, embedded: the optional visualizer add-on (feature "viz") # viz-addon
+rhythm-viz = { path = "../rhythm-viz", features = ["desktop"], optional = true } # viz-addon
 # same windows version wasapi 0.28 uses, so only one copy is built
 windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_Com", "Win32_System_WinRT", "Foundation", "Media"] }
 
+[features] # viz-addon
+viz = ["dep:rhythm-viz"] # viz-addon
 
 [profile.release]
 opt-level = 3

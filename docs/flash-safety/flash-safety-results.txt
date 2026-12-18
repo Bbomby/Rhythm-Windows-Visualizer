@@ -1,0 +1,102 @@
+flash test: bw12
+  whole picture, general flashes/s      12.5         0.0
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s     12.5         0.0
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         0.0
+  result: before FAILS, after passes
+flash test: red10
+  whole picture, general flashes/s      10.5         0.0
+  whole picture, red flashes/s          10.5         0.0
+  worst 1/6-screen block, general/s     10.5         0.0
+  worst 1/6-screen block, red/s         10.5         0.0
+  worst 10-degree field (25 % together)/s    10.5         0.0
+  result: before FAILS, after passes
+flash test: quad15
+  whole picture, general flashes/s      15.5         0.0
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s     15.5         0.0
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    15.5         0.0
+  result: before FAILS, after passes
+flash test: checker12
+  whole picture, general flashes/s       0.0         0.5
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s     12.5         0.5
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         0.5
+  result: before FAILS, after passes
+flash test: pulse120
+  whole picture, general flashes/s       2.5         2.5
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s      2.5         2.5
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s     2.5         2.5
+  result: before passes, after passes
+flash test: strobe-preset-bw
+  whole picture, general flashes/s      12.5         0.5
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s     12.5         0.5
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         0.5
+  result: before FAILS, after passes
+flash test: strobe-preset-red
+  whole picture, general flashes/s      10.5         0.0
+  whole picture, red flashes/s          10.5         0.5
+  worst 1/6-screen block, general/s     10.5         0.0
+  worst 1/6-screen block, red/s         10.5         0.5
+  worst 10-degree field (25 % together)/s    10.5         0.5
+  result: before FAILS, after passes
+flash test: scene-3layer
+  whole picture, general flashes/s       2.0         0.5
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s      6.0         1.0
+  worst 1/6-screen block, red/s          2.0         0.0
+  worst 10-degree field (25 % together)/s    11.0         1.0
+  result: before FAILS, after passes
+flash test: scene-phone-auto
+  whole picture, general flashes/s       5.0         0.5
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s     23.5         0.5
+  worst 1/6-screen block, red/s          1.0         0.0
+  worst 10-degree field (25 % together)/s    34.0         0.5
+  result: before FAILS, after passes
+flash test: scene-bass-reactive
+  whole picture, general flashes/s       1.0         0.5
+  whole picture, red flashes/s           0.0         0.0
+  worst 1/6-screen block, general/s     15.0         1.0
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    30.5         0.5
+  result: before FAILS, after passes
+=== fixed 30 fps
+flash test: bw12
+  worst 1/6-screen block, general/s     12.5         0.5
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         0.5
+  result: before FAILS, after passes
+flash test: red10
+  worst 1/6-screen block, general/s     10.5         0.5
+  worst 1/6-screen block, red/s         10.5         0.5
+  worst 10-degree field (25 % together)/s    10.5         0.5
+  result: before FAILS, after passes
+flash test: checker12
+  worst 1/6-screen block, general/s     12.5         0.5
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         1.0
+  result: before FAILS, after passes
+=== fixed 144 fps
+flash test: bw12
+  worst 1/6-screen block, general/s     12.5         0.0
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         0.0
+  result: before FAILS, after passes
+flash test: red10
+  worst 1/6-screen block, general/s     10.5         0.0
+  worst 1/6-screen block, red/s         10.5         0.0
+  worst 10-degree field (25 % together)/s    10.5         0.0
+  result: before FAILS, after passes
+flash test: checker12
+  worst 1/6-screen block, general/s     12.5         0.5
+  worst 1/6-screen block, red/s          0.0         0.0
+  worst 10-degree field (25 % together)/s    12.5         0.5
+  result: before FAILS, after passes

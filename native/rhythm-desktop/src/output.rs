@@ -299,6 +299,14 @@ fn run(sh: Arc<Shared>, rate: u32, ch: usize, exclusive: bool, tx: mpsc::Sender<
                 }
             }
             drop(q);
+            // viz-addon:begin
+            #[cfg(feature = "viz")]
+            if tapping && !tap.is_empty() {
+                if let Ok(mut r) = rhythm_viz::audio::ring().lock() {
+                    r.push_f32(&tap, ch, rate, -1);
+                }
+            }
+            // viz-addon:end
             sh.played.fetch_add(n as u64, Ordering::Relaxed);
             sh.cv.notify_all();
         }
