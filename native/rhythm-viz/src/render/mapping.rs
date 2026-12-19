@@ -128,19 +128,21 @@ vec3 mapped(vec2 uv) {
         float a = atan(p.y, p.x) + t * 0.1 + mid * 0.3;
         float side = floor(a / seg), al = a - (side + 0.5) * seg;
         float r = max(length(p) * cos(al) / cos(seg * 0.5), 1e-3);
-        float u = tan(al) / tan(seg * 0.5) * 0.5 + 0.5;
-        vec3 c = S(vec2(u + side, 0.35 / r + t * 0.5 + beat * 0.25));
+        // each wall shows the layer mirrored about its middle, so walls meet at every corner, also where the
+        // angle wraps (left) and with an odd number of walls; a per-wall offset there left a seam
+        float u = abs(tan(al) / tan(seg * 0.5));
+        vec3 c = S(vec2(u, 0.35 / r + t * 0.5 + beat * 0.25));
         // corners fall into shadow, the far end into black
         return c * clamp(r * 1.8, 0.0, 1.0) * (0.55 + 0.45 * cos(al / seg * PI));
     }
     if (m == 4) { // log-polar spiral (Droste-like infinite zoom)
-        vec2 w = vec2(log(max(length(p), 1e-4)), atan(p.y, p.x));
-        w = rot(0.35 + mid * 0.3) * w;
-        return S(vec2(w.x * 0.6 - t * 0.25 - bass * 0.15, w.y * d / (2.0 * PI)));
+        // u winds 2 and v 2*ceil(d/2) per turn: even, so the mirrored layer meets itself where the angle wraps
+        float L = log(max(length(p), 1e-4)), A = atan(p.y, p.x) / (2.0 * PI);
+        return S(vec2(L * 0.6 - t * 0.25 - bass * 0.15 + 2.0 * A, 2.0 * ceil(d * 0.5) * A + (0.35 + mid * 0.3) * L * 0.6));
     }
     if (m == 5) { // tunnel
         float r = max(length(p), 1e-3), a = atan(p.y, p.x);
-        vec3 c = S(vec2(a / PI * 0.5 * d + t * 0.05 + mid * 0.1, 0.35 / r + t * 0.5 + beat * 0.25));
+        vec3 c = S(vec2(a / PI * ceil(d * 0.5) + t * 0.05 + mid * 0.1, 0.35 / r + t * 0.5 + beat * 0.25)); // even repeats per turn: no seam
         return c * clamp(r * 1.8, 0.0, 1.0);
     }
     if (m == 6) { // sphere
@@ -151,7 +153,7 @@ vec3 mapped(vec2 uv) {
         vec3 n = vec3(q, z);
         n.xz = rot(t * 0.4 + mid * 0.6) * n.xz;
         n.yz = rot(0.35) * n.yz;
-        vec2 sp = vec2(atan(n.x, n.z) / PI * 0.5 * d, asin(clamp(n.y, -1.0, 1.0)) / PI * d * 0.5 + 0.5);
+        vec2 sp = vec2(atan(n.x, n.z) / PI * ceil(d * 0.5), asin(clamp(n.y, -1.0, 1.0)) / PI * d * 0.5 + 0.5); // even repeats: no meridian seam
         return S(sp) * (0.35 + 0.65 * z);
     }
     if (m == 7) { // domain warp
@@ -324,7 +326,7 @@ vec3 mapped(vec2 uv) {
         float k = (0.35 / r + t * 0.5 + beat * 0.25) * (1.0 + 0.5 * d), ring = fract(k);
         float w = 0.45 + 0.25 * bass;
         float band = smoothstep(0.0, 0.06, ring) * smoothstep(w + 0.06, w, ring);
-        vec3 c = S(vec2(a / PI * 0.5 + floor(k) * 0.13 + t * 0.03, 0.5 + (ring - 0.25) * 0.6));
+        vec3 c = S(vec2(a / PI + floor(k) * 0.13 + t * 0.03, 0.5 + (ring - 0.25) * 0.6)); // 2 per turn: no seam
         return c * band * clamp(r * 1.8, 0.0, 1.0);
     }
     if (m == 21) { // warp speed: the layer drawn out into streaks that rush past

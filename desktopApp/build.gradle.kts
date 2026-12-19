@@ -89,11 +89,12 @@ compose.desktop {
         mainClass = "chromahub.rhythm.desktop.MainKt"
         jvmArgs += listOf("-Xmx1g", "-Dfile.encoding=UTF-8")
         nativeDistributions {
-            // .msi/.exe installers need WiX 3 (not installed); createDistributable needs nothing extra
+            // .msi/.exe installers need WiX 3.x on PATH (JDK 21 jpackage); createDistributable needs nothing extra
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             includeAllModules = true
             packageName = "Rhythm"
-            packageVersion = "1.0.0"
+            // -PappVersion=1.0.1 for a release: Windows installers only upgrade an older install to a higher version
+            packageVersion = (project.findProperty("appVersion") as String?) ?: "1.0.0"
             vendor = "Rhythm"
             appResourcesRootDir.set(nativeResources)
             windows {

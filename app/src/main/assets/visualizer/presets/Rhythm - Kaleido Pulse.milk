@@ -228,7 +228,7 @@ comp_1=`shader_body {
 comp_2=`    float2 p = uv - 0.5;
 comp_3=`    float a = atan2(p.y, p.x);
 comp_4=`    float r = length(p);
-comp_5=`    float seg = 6.2832/6;
+comp_5=`    float seg = 6.28318531/6;
 comp_6=`    a = abs(fmod(a + time*0.1 + 100*seg, seg) - seg*0.5);
 comp_7=`    float2 k = float2(cos(a), sin(a))*r*(1 - 0.1*q1) + 0.5;
 comp_8=`    ret = tex2D(sampler_main, k).xyz;

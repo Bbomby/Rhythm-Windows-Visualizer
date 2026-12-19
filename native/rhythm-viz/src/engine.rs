@@ -409,6 +409,9 @@ pub struct Engine {
     vert_x: Vec<f32>,
     vert_y: Vec<f32>,
     wave_smoothed: [[f32; WAVE_SAMPLES]; 2],
+    /// 1 while there is sound, easing to 0 in true silence: waveforms are faded out then, or every preset
+    /// draws its wave as a flat line across the picture (it looks like a seam) whenever nothing is playing.
+    wave_presence: f32,
     preset_duration: f64,
     preset_start: f64,
     seed: u64,
@@ -441,6 +444,7 @@ impl Engine {
             vert_x: Vec::new(),
             vert_y: Vec::new(),
             wave_smoothed: [[0.0; WAVE_SAMPLES]; 2],
+            wave_presence: 1.0,
             preset_duration: 30.0,
             preset_start: 0.0,
             seed: 1,
@@ -745,6 +749,11 @@ impl Engine {
         // custom shapes, custom waves, main wave, sprites
         let aud = Aud { bass, mid, treb, bass_att, mid_att, treb_att, vol, vol_att, time, fps: self.fps as f64, frame: self.frame as f64, progress };
         self.shapes(rt, &aud, &q, ax, ay);
+        // true silence (nothing playing) fades the waves out over half a second; sound brings them back in 0.1 s
+        let peak = a.wave.iter().flat_map(|w| w.iter()).fold(0.0f32, |m, v| m.max(v.abs()));
+        let (target, tau) = if peak > 0.05 { (1.0, 0.1) } else { (0.0, 0.5) }; // 0.05 of ±128: about -68 dBFS
+        let frame_s = 1.0 / (self.fps as f32).max(1.0);
+        self.wave_presence += (target - self.wave_presence) * (1.0 - (-frame_s / tau).exp());
         self.custom_waves(rt, &aud, &q, &a, iax, iay);
         self.main_wave(rt, &pfv, &a, ax, ay);
         self.sprites(&pfv, ay);
@@ -1083,7 +1092,7 @@ impl Engine {
                     r: d(c.get_slot(sl[5])).clamp(0.0, 1.0),
                     g: d(c.get_slot(sl[6])).clamp(0.0, 1.0),
                     b: d(c.get_slot(sl[7])).clamp(0.0, 1.0),
-                    a: d(c.get_slot(sl[8])).clamp(0.0, 1.0),
+                    a: d(c.get_slot(sl[8])).clamp(0.0, 1.0) * self.wave_presence,
                 });
             }
             let verts = if dots { verts } else { smooth_wave(&verts) };
@@ -1300,6 +1309,7 @@ impl Engine {
             }
         }
         let _ = imm;
+        alpha *= self.wave_presence;
         if alpha < 0.004 || v.len() < 2 {
             return;
         }
@@ -1522,4 +1532,33 @@ mod tests {
         assert!(o.draws.len() >= 4, "draws {}", o.draws.len());
         assert!(o.draws.iter().any(|b| b.prim == Prim::LineStrip));
     }
+
+    /// Silence (nothing playing) fades the main and custom waves out instead of drawing them as flat lines
+    /// across the picture; sound brings them straight back.
+    #[test]
+    fn waves_fade_in_silence_and_return_with_sound() {
+        let t = "[preset00]\nnWaveMode=6\nfWaveAlpha=1.0\nwavecode_0_enabled=1\nwavecode_0_samples=100\nwavecode_0_a=1.0\n\
+                 wave_0_per_point1=x = sample; y = 0.5 + value1;\n";
+        let wave_alpha = |e: &Engine| {
+            e.out.draws.iter().filter(|b| b.prim == Prim::LineStrip).flat_map(|b| b.verts.iter()).fold(0.0f32, |m, v| m.max(v.a))
+        };
+        let mut e = Engine::new(EngineConfig::default());
+        e.load(preset::parse("t", t));
+        let silent = crate::audio::AudioFrame::default();
+        for _ in 0..180 {
+            e.step_with(1.0 / 60.0, None, true, 640, 360, Some(&silent));
+        }
+        assert!(wave_alpha(&e) < 0.03, "waves still drawn in silence: alpha {}", wave_alpha(&e));
+        let mut loud = crate::audio::AudioFrame::default();
+        for ch in 0..2 {
+            for (i, v) in loud.wave[ch].iter_mut().enumerate() {
+                *v = 60.0 * (i as f32 * 0.2).sin();
+            }
+        }
+        for _ in 0..20 {
+            e.step_with(1.0 / 60.0, None, true, 640, 360, Some(&loud));
+        }
+        assert!(wave_alpha(&e) > 0.3, "waves did not come back with sound: alpha {}", wave_alpha(&e));
+    }
+
 }

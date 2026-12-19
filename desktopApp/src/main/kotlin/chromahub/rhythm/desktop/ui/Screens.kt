@@ -8,6 +8,8 @@ import chromahub.rhythm.desktop.autodj.AutoDjModel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import chromahub.rhythm.app.autodj.EnergyArc
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -102,8 +104,13 @@ fun MainScreen(m: AppModel, onVisualizer: (() -> Unit)?) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(8.dp))
                     Section.entries.filter { it != Section.Layers || m.viz != null }.forEach { s ->
-                        NavigationRailItem(selected = m.section == s, onClick = { m.open(s) },
-                            icon = { Icon(sectionIcons.getValue(s), null) }, label = { Text(s.label) })
+                        // a page opened from elsewhere (a link, --section) scrolls its item into view
+                        val reveal = remember { BringIntoViewRequester() }
+                        val selected = m.section == s
+                        if (selected) LaunchedEffect(Unit) { reveal.bringIntoView() }
+                        NavigationRailItem(selected = selected, onClick = { m.open(s) },
+                            icon = { Icon(sectionIcons.getValue(s), null) }, label = { Text(s.label) },
+                            modifier = Modifier.bringIntoViewRequester(reveal))
                     }
                     Spacer(Modifier.height(8.dp))
                 }
