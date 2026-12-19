@@ -49,3 +49,9 @@ The Android sources Rhythm for Windows shares with the phone app are under `app/
 Rhythm for Windows is a port of [Rhythm](https://github.com/cromaguy/Rhythm) by Anjishnu Nandi and its contributors.
 It shares Rhythm's code where it can and keeps its licence: **GPL-3.0-or-later** (see `LICENSE`).
 Music, artwork and visualizer preset packs you add yourself are not part of this project.
+
+## Support
+
+If you find this useful, you can buy me a coffee: https://buymeacoffee.com/bbomby
+
+<a href="https://buymeacoffee.com/bbomby"><img src=".github/buymeacoffee-qr.png" alt="Buy Me a Coffee QR code" width="180"></a>
