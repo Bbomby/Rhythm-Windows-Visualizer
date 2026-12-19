@@ -98,12 +98,15 @@ fun MainScreen(m: AppModel, onVisualizer: (() -> Unit)?) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.weight(1f)) {
             NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Spacer(Modifier.height(8.dp))
-                Section.entries.filter { it != Section.Layers || m.viz != null }.forEach { s ->
-                    NavigationRailItem(selected = m.section == s, onClick = { m.open(s) },
-                        icon = { Icon(sectionIcons.getValue(s), null) }, label = { Text(s.label) })
+                // more sections than a short window holds: the list scrolls, the Visualizer button stays put
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Spacer(Modifier.height(8.dp))
+                    Section.entries.filter { it != Section.Layers || m.viz != null }.forEach { s ->
+                        NavigationRailItem(selected = m.section == s, onClick = { m.open(s) },
+                            icon = { Icon(sectionIcons.getValue(s), null) }, label = { Text(s.label) })
+                    }
+                    Spacer(Modifier.height(8.dp))
                 }
-                Spacer(Modifier.weight(1f))
                 if (onVisualizer != null) NavigationRailItem(selected = false, onClick = onVisualizer, icon = { Icon(Icons.Rounded.GraphicEq, null) }, label = { Text("Visualizer") })
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -343,7 +346,8 @@ private fun SettingSwitch(title: String, detail: String?, on: Boolean, onChange:
 @Composable
 private fun SettingsScreen(m: AppModel) {
     val s by m.player.state.collectAsState()
-    Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // the page is taller than the window once Look and Equalizer are in: it scrolls
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Settings", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Card {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -25,6 +25,8 @@ fun main(args: Array<String>) {
     chromahub.rhythm.desktop.platform.AppLog.start()
     if (!NativeAudio.loaded) System.err.println("E/Rhythm: native audio library missing; playback is unavailable")
     val model = AppModel()
+    // --section Settings: open on that page (for checks and shortcuts)
+    args.indexOf("--section").takeIf { it >= 0 && it + 1 < args.size }?.let { i -> Section.entries.firstOrNull { it.name.equals(args[i + 1], true) }?.let(model::open) }
     args.indexOf("--play").takeIf { it >= 0 && it + 1 < args.size }?.let { model.playPath(File(args[it + 1])) }
     application {
         Window(
